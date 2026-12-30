@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { guardUser } from "@/lib/api";
 import { createOrder, addFile } from "@/lib/queries";
+import { priceQuote } from "@/lib/pricing";
+import { parseQuoteDraft } from "@/lib/quote-draft";
 import { saveFile } from "@/lib/storage";
 import { publishChatMessageSafe } from "@/lib/chat";
 
@@ -31,7 +33,15 @@ export async function POST(request: Request) {
     }
   }
 
-  const orderId = await createOrder(user.id, title, material, notes);
+  const draft = parseQuoteDraft(form.get("config"));
+  const estimate = draft ? priceQuote({ ...draft.config, stats: draft.stats, placement: draft.placement }) : null;
+  const orderId = await createOrder(
+    user.id,
+    title,
+    material,
+    notes,
+    draft && estimate ? JSON.stringify({ ...draft, estimate }) : null
+  );
   for (const f of files) {
     const buf = Buffer.from(await f.arrayBuffer());
     const stored = await saveFile(f.name, buf);

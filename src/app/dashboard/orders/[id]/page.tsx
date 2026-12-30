@@ -6,6 +6,10 @@ import { StatusChip } from "@/components/status-chip";
 import { ChatPanel } from "@/components/chat-panel";
 import { JobStepper } from "@/components/job-stepper";
 import { ApproveQuoteButton } from "@/components/approve-quote-button";
+import { QuoteSummary } from "@/components/quote-summary";
+import { FileViewer } from "@/components/file-viewer";
+import { formatBytes } from "@/lib/format";
+import { CURRENCY } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Job details" };
 
@@ -39,7 +43,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           </div>
           <div className="flex justify-between">
             <dt className="text-ink-soft">Quote</dt>
-            <dd className="font-semibold">{order.quote_amount ? `$${order.quote_amount}` : "Pending review"}</dd>
+            <dd className="font-semibold">{order.quote_amount ? `${CURRENCY}${order.quote_amount}` : "Pending review"}</dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-ink-soft">Submitted</dt>
@@ -57,6 +61,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           )}
         </dl>
 
+        {order.config && (
+          <div className="mt-4">
+            <QuoteSummary raw={order.config} />
+          </div>
+        )}
+
         {order.status === "quoted" && (
           <div className="mt-4 rounded-xl border border-brand/30 bg-brand/5 p-5">
             <p className="text-sm font-semibold">
@@ -72,12 +82,15 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         ) : (
           <ul className="mt-3 space-y-2">
             {files.map((f) => (
-              <li key={f.id} className="flex items-center justify-between rounded-lg border border-line bg-white px-4 py-3 text-sm">
-                <span className="truncate font-medium">{f.filename}</span>
-                <span className="ml-3 flex shrink-0 items-center gap-3">
-                  <span className="text-ink-soft">{(f.size_bytes / 1024 / 1024).toFixed(1)} MB</span>
-                  <a href={`/api/files/${f.id}`} className="font-semibold text-brand hover:underline">Download</a>
-                </span>
+              <li key={f.id} className="rounded-lg border border-line bg-white px-4 py-3 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="truncate font-medium">{f.filename}</span>
+                  <span className="flex shrink-0 items-center gap-3">
+                    <span className="text-ink-soft">{formatBytes(f.size_bytes)}</span>
+                    <a href={`/api/files/${f.id}`} className="font-semibold text-brand hover:underline">Download</a>
+                  </span>
+                </div>
+                <FileViewer fileId={f.id} filename={f.filename} sizeBytes={f.size_bytes} config={order.config} />
               </li>
             ))}
           </ul>

@@ -1,8 +1,8 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { db, migrate } from "./db";
+import { createHmac } from "node:crypto";
+import { insertId, one } from "./db";
 
 export const SESSION_COOKIE = "nm_session";
 const MAX_AGE = 60 * 60 * 24 * 7;
@@ -15,6 +15,7 @@ function secretKey(): Uint8Array {
 }
 
 export type SessionUser = { id: number; email: string; name: string; role: "client" | "admin" };
+export type UserRecord = SessionUser & { password_hash: string; created_at: string };
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 10);
@@ -81,27 +82,19 @@ export async function requireAdmin(): Promise<SessionUser> {
   return user;
 }
 
-export async function findUserByEmail(email: string) {
-  await migrate();
-  const res = await db().execute({
-    sql: "SELECT * FROM users WHERE email = ?",
-    args: [email.toLowerCase().trim()],
-  });
-  return res.rows[0] ?? null;
+export async function findUserByEmail(email: string): Promise<UserRecord | null> {
+  return one<UserRecord>("SELECT * FROM users WHERE email = $1", [email.toLowerCase().trim()]);
 }
 
-export async function getUserById(id: number) {
-  await migrate();
-  const res = await db().execute({ sql: "SELECT * FROM users WHERE id = ?", args: [id] });
-  return res.rows[0] ?? null;
+export async function getUserById(id: number): Promise<UserRecord | null> {
+  return one<UserRecord>("SELECT * FROM users WHERE id = $1", [id]);
 }
 
-export async function createUser(email: string, password: string, name: string, role: "client" | "admin") {
-  await migrate();
+export async function createUser(email: string, password: string, name: string, role: "client" | "admin"): Promise<SessionUser> {
   const hash = await hashPassword(password);
-  const res = await db().execute({
-    sql: "INSERT INTO users (email, password_hash, name, role) VALUES (?, ?, ?, ?)",
-    args: [email.toLowerCase().trim(), hash, name.trim(), role],
-  });
-  return { id: Number(res.lastInsertRowid), email: email.toLowerCase().trim(), name: name.trim(), role };
+  const id = await insertId(
+    "INSERT INTO users (email, password_hash, name, role) VALUES ($1, $2, $3, $4) RETURNING id",
+    [email.toLowerCase().trim(), hash, name.trim(), role]
+  );
+  return { id, email: email.toLowerCase().trim(), name: name.trim(), role };
 }

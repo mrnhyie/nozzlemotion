@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { listOrdersForUser } from "@/lib/queries";
 import { StatusChip } from "@/components/status-chip";
+import { CURRENCY } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Your jobs" };
 
@@ -46,7 +47,7 @@ export default async function DashboardPage() {
                   </span>
                 </span>
                 <span className="flex items-center gap-4">
-                  {o.quote_amount && <span className="text-sm font-bold">${o.quote_amount}</span>}
+                  {o.quote_amount && <span className="text-sm font-bold">{CURRENCY}{o.quote_amount}</span>}
                   <StatusChip status={o.status} />
                 </span>
               </Link>

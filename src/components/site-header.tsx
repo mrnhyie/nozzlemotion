@@ -3,6 +3,7 @@ import { Wordmark } from "./logo";
 import { getSessionUser } from "@/lib/auth";
 
 const NAV = [
+  { href: "/quote", label: "Instant quote" },
   { href: "/#printers", label: "3D Printers" },
   { href: "/#materials", label: "Materials" },
   { href: "/#projects", label: "Projects" },
@@ -44,7 +45,7 @@ export async function SiteHeader() {
                 href="/signup"
                 className="whitespace-nowrap rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-black sm:px-5"
               >
-                Get a quote
+                Sign up
               </Link>
             </>
           )}

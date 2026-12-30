@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { listAllOrders } from "@/lib/queries";
 import { StatusChip } from "@/components/status-chip";
+import { CURRENCY } from "@/lib/pricing";
 import { OrderStatusControl } from "@/components/order-status-control";
 
 export const metadata: Metadata = { title: "Order queue" };
@@ -31,7 +32,7 @@ export default async function AdminPage() {
                   </Link>
                   <p className="mt-1 text-sm text-ink-soft">
                     {o.user_name} ({o.user_email}) · {o.material || "material TBD"}
-                    {o.quote_amount ? ` · quote $${o.quote_amount}` : ""}
+                    {o.quote_amount ? ` · quote ${CURRENCY}${o.quote_amount}` : ""}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-3">

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { CURRENCY } from "@/lib/pricing";
 import { ORDER_STATUSES } from "@/lib/order-status";
 
 export function OrderStatusControl({
@@ -72,7 +73,7 @@ export function OrderStatusControl({
           value={nextQuote}
           onChange={(e) => setNextQuote(e.target.value)}
           inputMode="decimal"
-          placeholder="Quote $"
+          placeholder={`Quote ${CURRENCY}`}
           className="w-1/4 rounded border border-line px-2 py-1.5 text-sm outline-none focus:border-brand"
         />
       </div>

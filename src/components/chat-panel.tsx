@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { formatBytes } from "@/lib/format";
 
 type Attachment = { id: number; filename: string; sizeBytes: number };
 type ChatMessage = {
@@ -153,7 +154,7 @@ export function ChatPanel({
                               <path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" />
                             </svg>
                             <span className="truncate">{a.filename}</span>
-                            <span className="ml-auto opacity-70">{(a.sizeBytes / 1024 / 1024).toFixed(1)} MB</span>
+                            <span className="ml-auto opacity-70">{formatBytes(a.sizeBytes)}</span>
                           </a>
                         </li>
                       ))}

@@ -1,22 +1,109 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { AuthForm } from "@/components/auth-form";
-import { LogoMark } from "@/components/logo";
+"use client";
 
-export const metadata: Metadata = { title: "Sign in" };
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setPending(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error ?? "Invalid email or password.");
+        setPending(false);
+        return;
+      }
+      const next = new URLSearchParams(window.location.search).get("next");
+      const target = data.role === "admin" ? "/admin" : next || "/dashboard";
+      router.replace(target);
+      router.refresh();
+    } catch {
+      setError("Network error — check your connection and try again.");
+      setPending(false);
+    }
+  }
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-mist px-4 py-12">
-      <Link href="/" className="mb-8 flex items-center gap-2 font-display text-xl font-bold">
-        <LogoMark className="h-9 w-9 text-brand" />
-        NOZZLE MOTION
-      </Link>
-      <div className="w-full max-w-md rounded-2xl border border-line bg-white p-8 shadow-sm">
-        <h1 className="font-display text-2xl font-bold">Welcome back</h1>
-        <p className="mb-6 mt-1 text-sm text-ink-soft">Sign in to track jobs and chat with the print team.</p>
-        <AuthForm mode="login" />
-      </div>
+    <div className="flex min-h-screen flex-col bg-neutral-950 text-white selection:bg-white selection:text-neutral-950">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
+        <Link
+          href="/"
+          className="text-sm font-medium tracking-tight text-white/95 transition-opacity hover:opacity-80"
+        >
+          Nozzle Motion
+        </Link>
+        <Link
+          href="/quote"
+          className="text-sm font-medium text-white/75 transition-colors hover:text-white"
+        >
+          Instant Quote
+        </Link>
+      </header>
+
+      <main className="flex flex-1 items-center justify-center px-6 pb-20">
+        <div className="w-full max-w-sm rounded-none border border-neutral-800 bg-neutral-900/60 p-8">
+          <h1 className="text-2xl font-medium tracking-tight text-white">Admin Sign In</h1>
+          <p className="mt-1.5 text-sm text-neutral-400">
+            Sign in to manage print orders and quotes.
+          </p>
+
+          <form onSubmit={onSubmit} className="mt-6 space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-neutral-300">Email</label>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@nozzle-motion.dev"
+                className="mt-1.5 w-full rounded-none border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-neutral-300">Password</label>
+              <input
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1.5 w-full rounded-none border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-white"
+              />
+            </div>
+
+            {error && (
+              <p className="rounded-none border border-red-900 bg-red-950/60 px-3.5 py-2.5 text-sm text-red-300">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={pending}
+              className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-none bg-white px-5 text-sm font-medium text-neutral-950 transition hover:bg-neutral-200 disabled:opacity-50"
+            >
+              {pending ? "Signing in..." : "Sign in"}
+            </button>
+          </form>
+        </div>
+      </main>
     </div>
   );
 }
