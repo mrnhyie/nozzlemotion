@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { StatusChip } from "@/components/status-chip";
 import { OrderStatusControl } from "@/components/order-status-control";
 import { CURRENCY } from "@/lib/pricing";
@@ -20,19 +21,38 @@ const STATUS_FILTERS = [
   { id: "done", label: "Done" },
 ];
 
+const DAY_FILTERS = [
+  { id: "all", label: "All time", days: null },
+  { id: "1", label: "Today", days: 1 },
+  { id: "7", label: "Last 7 days", days: 7 },
+  { id: "30", label: "Last 30 days", days: 30 },
+];
+
 export function AdminOrdersList({ initialOrders }: { initialOrders: AdminOrder[] }) {
+  const router = useRouter();
   const [orders, setOrders] = useState(initialOrders);
   const [statusFilter, setStatusFilter] = useState("all");
+  const [dayFilter, setDayFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const filtered = orders.filter((o) => {
     if (statusFilter !== "all" && o.status !== statusFilter) return false;
+    if (dayFilter !== "all") {
+      const days = Number(dayFilter);
+      const createdMs = Date.parse(o.created_at.replace(" ", "T") + "Z");
+      if (Number.isFinite(createdMs)) {
+        const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+        if (createdMs < cutoff) return false;
+      }
+    }
     if (!query.trim()) return true;
     const q = query.trim().toLowerCase();
     return (
       String(o.id).includes(q) ||
+      (o.tracking_token?.toLowerCase().includes(q) ?? false) ||
       o.title.toLowerCase().includes(q) ||
       o.user_name.toLowerCase().includes(q) ||
       o.user_email.toLowerCase().includes(q) ||
@@ -42,12 +62,19 @@ export function AdminOrdersList({ initialOrders }: { initialOrders: AdminOrder[]
 
   async function handleDelete(orderId: number) {
     setDeletingId(orderId);
+    setDeleteError(null);
     try {
       const res = await fetch(`/api/orders/${orderId}`, { method: "DELETE" });
       if (res.ok) {
         setOrders((prev) => prev.filter((o) => o.id !== orderId));
         setConfirmDeleteId(null);
+        router.refresh();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setDeleteError(data.error || `Failed to delete order #${orderId} (${res.status})`);
       }
+    } catch {
+      setDeleteError("Network error while deleting order.");
     } finally {
       setDeletingId(null);
     }
@@ -73,14 +100,35 @@ export function AdminOrdersList({ initialOrders }: { initialOrders: AdminOrder[]
           ))}
         </div>
 
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search #id, name, file..."
-          className="w-full rounded-full border border-line bg-white px-4 py-2 text-sm outline-none focus:border-neutral-950 sm:w-64"
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={dayFilter}
+            onChange={(e) => setDayFilter(e.target.value)}
+            aria-label="Filter by days"
+            className="rounded-full border border-line bg-white px-4 py-2 text-sm outline-none focus:border-neutral-950"
+          >
+            {DAY_FILTERS.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search #id, track ID, name, file..."
+            className="w-full rounded-full border border-line bg-white px-4 py-2 text-sm outline-none focus:border-neutral-950 sm:w-64"
+          />
+        </div>
       </div>
+
+      {deleteError && (
+        <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+          {deleteError}
+        </p>
+      )}
 
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line bg-white p-12 text-center text-sm text-ink-soft">
