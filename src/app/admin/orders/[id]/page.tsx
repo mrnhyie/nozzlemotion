@@ -6,7 +6,6 @@ import { getOrder, listFilesForOrder } from "@/lib/queries";
 import { formatBytes } from "@/lib/format";
 import { StatusChip } from "@/components/status-chip";
 import { OrderStatusControl } from "@/components/order-status-control";
-import { ChatPanel } from "@/components/chat-panel";
 import { JobStepper } from "@/components/job-stepper";
 import { QuoteSummary } from "@/components/quote-summary";
 import { FileViewer } from "@/components/file-viewer";
@@ -44,23 +43,38 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
       .join("\n")
   );
 
+  const clientDigits = order.customer_phone ? order.customer_phone.replace(/\D/g, "") : "";
+  const clientWaNumber = clientDigits.startsWith("0") ? `233${clientDigits.slice(1)}` : clientDigits;
+  const clientWaText = encodeURIComponent(
+    `Hi ${clientName}, this is Nozzle Motion regarding your Order #${order.id} (${order.title}).`
+  );
+
   return (
     <div>
       <div className="mb-6 rounded-xl border border-line bg-white p-5 sm:p-6">
         <JobStepper status={order.status} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
       <div>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <h1 className="font-display text-2xl font-bold">#{order.id} · {order.title}</h1>
           <div className="flex flex-wrap items-center gap-3">
             <StatusChip status={order.status} />
+            {clientWaNumber && (
+              <a
+                href={`https://wa.me/${clientWaNumber}?text=${clientWaText}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-neutral-950 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
+              >
+                Chat Client on WhatsApp
+              </a>
+            )}
             <a
               href={`https://wa.me/233545554890?text=${whatsappText}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#20bd5a]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#20bd5a]"
             >
               Send to WhatsApp
             </a>
@@ -110,13 +124,6 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           ))}
           {files.length === 0 && <li className="text-sm text-ink-soft">No files.</li>}
         </ul>
-      </div>
-
-      <div>
-        <h2 className="font-display text-lg font-bold">Job chat</h2>
-        <p className="mb-3 mt-1 text-sm text-ink-soft">Replies here go straight to the client’s dashboard.</p>
-        <ChatPanel threadKey={`order:${order.id}`} height="h-[520px]" viewerRole="admin" clientName={clientName} allowUpload orderId={order.id} />
-      </div>
       </div>
     </div>
   );
