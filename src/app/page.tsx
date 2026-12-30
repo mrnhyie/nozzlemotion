@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HeroBackground } from "@/components/hero-background";
 import { TrackOrderInline } from "@/components/track-order-inline";
+import { LogoMark } from "@/components/logo";
 
 export default function HomePage() {
   return (
@@ -11,8 +12,9 @@ export default function HomePage() {
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
         <Link
           href="/"
-          className="text-sm font-medium tracking-tight text-white/95 transition-opacity hover:opacity-80"
+          className="flex items-center gap-2 text-sm font-medium tracking-tight text-white/95 transition-opacity hover:opacity-80"
         >
+          <LogoMark className="h-5 w-5 text-orange-500" />
           Nozzle Motion
         </Link>
         <Link

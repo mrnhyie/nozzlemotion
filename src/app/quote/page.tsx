@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { QuoteWorkspace } from "@/components/quote-workspace";
+import { LogoMark } from "@/components/logo";
 
 export const metadata: Metadata = {
   title: "Instant Quote — Nozzle Motion",
@@ -13,8 +14,9 @@ export default function QuotePage() {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
         <Link
           href="/"
-          className="text-sm font-semibold tracking-tight text-neutral-950 transition-opacity hover:opacity-75"
+          className="flex items-center gap-2 text-sm font-semibold tracking-tight text-neutral-950 transition-opacity hover:opacity-75"
         >
+          <LogoMark className="h-5 w-5 text-orange-500" />
           Nozzle Motion
         </Link>
         <Link

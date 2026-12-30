@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { LogoMark } from "@/components/logo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -43,8 +44,9 @@ export default function LoginPage() {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
         <Link
           href="/"
-          className="text-sm font-medium tracking-tight text-white/95 transition-opacity hover:opacity-80"
+          className="flex items-center gap-2 text-sm font-medium tracking-tight text-white/95 transition-opacity hover:opacity-80"
         >
+          <LogoMark className="h-5 w-5 text-orange-500" />
           Nozzle Motion
         </Link>
         <Link
