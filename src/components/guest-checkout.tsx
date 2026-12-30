@@ -17,7 +17,7 @@ export function GuestCheckout({
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"pay_on_delivery" | "pay_now">("pay_on_delivery");
+  const paymentMethod = "pay_on_delivery";
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -117,14 +117,9 @@ export function GuestCheckout({
 
         <div>
           <label className="block text-sm font-medium text-neutral-700">Payment method</label>
-          <select
-            value={paymentMethod}
-            onChange={(e) => setPaymentMethod(e.target.value as "pay_on_delivery" | "pay_now")}
-            className="mt-1.5 w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-950 outline-none focus:border-neutral-950"
-          >
-            <option value="pay_on_delivery">Pay on delivery</option>
-            <option value="pay_now">Pay now (Mobile Money / Card)</option>
-          </select>
+          <div className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm font-medium text-neutral-800">
+            Pay on delivery
+          </div>
         </div>
 
         <div className="sm:col-span-2">
