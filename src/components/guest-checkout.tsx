@@ -92,7 +92,7 @@ export function GuestCheckout({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-neutral-700">Phone / WhatsApp *</label>
+          <label className="block text-sm font-medium text-neutral-700">WhatsApp Number *</label>
           <input
             type="tel"
             required
@@ -101,6 +101,7 @@ export function GuestCheckout({
             placeholder="024 000 0000"
             className="mt-1.5 w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-950 placeholder:text-neutral-400 outline-none focus:border-neutral-950"
           />
+          <p className="mt-1 text-xs text-neutral-500">We&apos;ll text you on WhatsApp with order updates.</p>
         </div>
 
         <div>
