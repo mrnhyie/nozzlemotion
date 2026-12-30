@@ -94,6 +94,12 @@ export async function updateOrderStatus(orderId: number, status: OrderStatus, qu
   );
 }
 
+export async function deleteOrder(orderId: number): Promise<void> {
+  await run("DELETE FROM messages WHERE thread_key = $1", [`order:${orderId}`]);
+  await run("DELETE FROM files WHERE order_id = $1", [orderId]);
+  await run("DELETE FROM orders WHERE id = $1", [orderId]);
+}
+
 export async function addFile(orderId: number, userId: number | null, filename: string, storageKey: string, url: string | null, size: number): Promise<number> {
   return insertId(
     "INSERT INTO files (order_id, user_id, filename, storage_key, url, size_bytes) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",

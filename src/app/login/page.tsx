@@ -56,7 +56,7 @@ export default function LoginPage() {
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 pb-20">
-        <div className="w-full max-w-sm rounded-none border border-neutral-800 bg-neutral-900/60 p-8">
+        <div className="w-full max-w-sm rounded-full border border-neutral-800 bg-neutral-900/60 p-8">
           <h1 className="text-2xl font-medium tracking-tight text-white">Admin Sign In</h1>
           <p className="mt-1.5 text-sm text-neutral-400">
             Sign in to manage print orders and quotes.
@@ -72,7 +72,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@nozzle-motion.dev"
-                className="mt-1.5 w-full rounded-none border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white"
+                className="mt-1.5 w-full rounded-full border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white"
               />
             </div>
 
@@ -84,12 +84,12 @@ export default function LoginPage() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-none border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-white"
+                className="mt-1.5 w-full rounded-full border border-neutral-700 bg-neutral-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-white"
               />
             </div>
 
             {error && (
-              <p className="rounded-none border border-red-900 bg-red-950/60 px-3.5 py-2.5 text-sm text-red-300">
+              <p className="rounded-full border border-red-900 bg-red-950/60 px-3.5 py-2.5 text-sm text-red-300">
                 {error}
               </p>
             )}
@@ -97,7 +97,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={pending}
-              className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-none bg-white px-5 text-sm font-medium text-neutral-950 transition hover:bg-neutral-200 disabled:opacity-50"
+              className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-5 text-sm font-medium text-neutral-950 transition hover:bg-neutral-200 disabled:opacity-50"
             >
               {pending ? "Signing in..." : "Sign in"}
             </button>
